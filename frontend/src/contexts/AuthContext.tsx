@@ -42,19 +42,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [isInitialized]);
 
   const login = async (email: string, password: string) => {
-    // Get CSRF cookie first
-    await authAPI.getCsrfCookie();
+      await authAPI.getCsrfCookie();
     
-    // Then login
+  
     const response = await authAPI.login({ email, password });
     setUser(response.data.user);
   };
 
   const register = async (name: string, email: string, password: string, password_confirmation: string) => {
-    // Get CSRF cookie first
+
     await authAPI.getCsrfCookie();
     
-    // Then register
+   
     const response = await authAPI.register({ name, email, password, password_confirmation });
     setUser(response.data.user);
   };

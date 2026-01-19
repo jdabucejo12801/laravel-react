@@ -565,7 +565,7 @@ import { Lock, User, Settings, LogOut } from 'lucide-react';
 
 ```typescript
 // Linear gradients
-className="bg-gradient-to-r from-blue-600 to-purple-600"
+className="bg-linear-to-r from-blue-600 to-purple-600"
 className="bg-gradient-to-br from-blue-50 via-white to-purple-50"
 
 // Icon backgrounds

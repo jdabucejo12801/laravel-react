@@ -1,33 +1,76 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Card, CardBody, CardHeader, Chip, Divider } from '@heroui/react';
+import { Card, CardBody, CardHeader, Chip, Divider, Spinner, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@heroui/react';
 import DashboardLayout from '../components/DashboardLayout';
-import { FolderOpen, CheckCircle2, Clock, PartyPopper, User, Activity, LogIn, Edit, FileCheck, FolderPlus } from 'lucide-react';
+import { Package, DollarSign, ShoppingCart, AlertTriangle, TrendingUp } from 'lucide-react';
+import { useDashboard } from '../hooks';
 
-const Dashboard: React.FC = () => {
+export default function Dashboard() {
   const { user } = useAuth();
+  const { statistics, loading, error, fetchStatistics, fetchRecentSales, fetchLowStockProducts } = useDashboard();
+  const [recentSales, setRecentSales] = useState<any[]>([]);
+  const [lowStockProducts, setLowStockProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      await fetchStatistics();
+      const sales = await fetchRecentSales(5);
+      const products = await fetchLowStockProducts(5);
+      setRecentSales(sales);
+      setLowStockProducts(products);
+    };
+    loadData();
+  }, [fetchStatistics, fetchRecentSales, fetchLowStockProducts]);
 
   const stats = [
-    { label: 'Total Projects', value: '12', icon: FolderOpen, color: 'primary' as const },
-    { label: 'Active Tasks', value: '24', icon: CheckCircle2, color: 'success' as const },
-    { label: 'Pending', value: '8', icon: Clock, color: 'warning' as const },
-    { label: 'Completed', value: '156', icon: PartyPopper, color: 'secondary' as const },
+    {
+      label: 'Total Products',
+      value: statistics?.total_products || 0,
+      icon: Package,
+      color: 'primary' as const
+    },
+    {
+      label: 'Low Stock Items',
+      value: statistics?.low_stock_products || 0,
+      icon: AlertTriangle,
+      color: 'warning' as const
+    },
+    {
+      label: 'Sales Today',
+      value: statistics?.total_sales_today || 0,
+      icon: ShoppingCart,
+      color: 'success' as const
+    },
+    {
+      label: 'Revenue Today',
+      value: `$${parseFloat(statistics?.revenue_today || '0').toFixed(2)}`,
+      icon: DollarSign,
+      color: 'secondary' as const
+    },
   ];
+
+  if (loading && !statistics) {
+    return (
+      <DashboardLayout>
+        <div className="flex justify-center items-center h-96">
+          <Spinner size="lg" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Welcome Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-white shadow-xl">
+        <div className="bg-linear-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-white shadow-xl">
           <h1 className="text-4xl font-bold mb-2">
-            Welcome back, {user?.name}! 
+            Welcome back, {user?.name}!
           </h1>
           <p className="text-blue-100 text-lg">
-            Here's what's happening with your projects today.
+            Here's your inventory and sales overview
           </p>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
             const IconComponent = stat.icon;
@@ -39,103 +82,83 @@ const Dashboard: React.FC = () => {
                       <p className="text-sm text-gray-500 mb-1">{stat.label}</p>
                       <p className="text-3xl font-bold">{stat.value}</p>
                     </div>
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center">
                       <IconComponent className="w-6 h-6 text-blue-600" strokeWidth={2} />
                     </div>
                   </div>
-                  <Chip
-                    color={stat.color}
-                    variant="flat"
-                    size="sm"
-                    className="mt-3"
-                  >
-                    View Details
-                  </Chip>
                 </CardBody>
               </Card>
             );
           })}
         </div>
 
-        {/* User Information Card */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="shadow-lg">
             <CardHeader className="pb-3 px-6 pt-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-                  <User className="w-6 h-6 text-white" strokeWidth={2.5} />
+                <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                  <ShoppingCart className="w-6 h-6 text-white" strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">Profile Information</h2>
-                  <p className="text-sm text-gray-500">Your account details</p>
+                  <h2 className="text-xl font-bold">Recent Sales</h2>
+                  <p className="text-sm text-gray-500">Latest transactions</p>
                 </div>
               </div>
             </CardHeader>
             <Divider />
             <CardBody className="px-6 py-6">
-              <div className="space-y-4">
-                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="text-sm font-medium text-gray-600">Full Name</span>
-                  <span className="text-sm font-semibold">{user?.name}</span>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="text-sm font-medium text-gray-600">Email Address</span>
-                  <span className="text-sm font-semibold">{user?.email}</span>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="text-sm font-medium text-gray-600">User ID</span>
-                  <Chip color="primary" variant="flat" size="sm">
-                    #{user?.id}
-                  </Chip>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="text-sm font-medium text-gray-600">Account Status</span>
-                  <Chip color="success" variant="dot" size="sm">
-                    Active
-                  </Chip>
-                </div>
+              <div className="space-y-3">
+                {recentSales.length === 0 ? (
+                  <p className="text-center text-gray-400 py-4">No recent sales</p>
+                ) : (
+                  recentSales.map((sale) => (
+                    <div key={sale.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-semibold">{sale.sale_number}</p>
+                        <p className="text-xs text-gray-500">
+                          {new Date(sale.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <Chip color="success" variant="flat" size="sm">
+                        ${parseFloat(sale.total).toFixed(2)}
+                      </Chip>
+                    </div>
+                  ))
+                )}
               </div>
             </CardBody>
           </Card>
 
-          {/* Recent Activity Card */}
           <Card className="shadow-lg">
             <CardHeader className="pb-3 px-6 pt-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center shadow-lg">
-                  <Activity className="w-6 h-6 text-white" strokeWidth={2.5} />
+                <div className="w-12 h-12 bg-linear-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center shadow-lg">
+                  <AlertTriangle className="w-6 h-6 text-white" strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">Recent Activity</h2>
-                  <p className="text-sm text-gray-500">Your latest actions</p>
+                  <h2 className="text-xl font-bold">Low Stock Alert</h2>
+                  <p className="text-sm text-gray-500">Products running low</p>
                 </div>
               </div>
             </CardHeader>
             <Divider />
             <CardBody className="px-6 py-6">
-              <div className="space-y-4">
-                {[
-                  { action: 'Logged in', time: 'Just now', icon: LogIn },
-                  { action: 'Updated profile', time: '2 hours ago', icon: Edit },
-                  { action: 'Completed task', time: '5 hours ago', icon: FileCheck },
-                  { action: 'Created project', time: 'Yesterday', icon: FolderPlus },
-                ].map((activity, index) => {
-                  const ActivityIcon = activity.icon;
-                  return (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                    >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-100 to-teal-100 flex items-center justify-center">
-                        <ActivityIcon className="w-5 h-5 text-green-600" strokeWidth={2} />
+              <div className="space-y-3">
+                {lowStockProducts.length === 0 ? (
+                  <p className="text-center text-gray-400 py-4">All products in stock</p>
+                ) : (
+                  lowStockProducts.map((product) => (
+                    <div key={product.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-semibold">{product.name}</p>
+                        <p className="text-xs text-gray-500">{product.sku}</p>
                       </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{activity.action}</p>
-                        <p className="text-xs text-gray-500">{activity.time}</p>
-                      </div>
+                      <Chip color="warning" variant="flat" size="sm">
+                        {product.current_stock} left
+                      </Chip>
                     </div>
-                  );
-                })}
+                  ))
+                )}
               </div>
             </CardBody>
           </Card>
@@ -143,7 +166,4 @@ const Dashboard: React.FC = () => {
       </div>
     </DashboardLayout>
   );
-};
-
-export default Dashboard;
-
+}
