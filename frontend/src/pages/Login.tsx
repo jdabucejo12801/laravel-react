@@ -58,6 +58,7 @@ const Login: React.FC = () => {
               )}
 
               <Input
+             
                 type="email"
                 // label="Email Address"
                 placeholder="testnanaman@gmail"
@@ -68,7 +69,7 @@ const Login: React.FC = () => {
                 variant="bordered"
                 size="lg"
                 classNames={{
-                  base: "w-full",
+                  base: "w-full border-2 border-black-600",
                   input: "text-base",
                   label: "text-sm font-medium text-gray-700"
                 }}
@@ -86,7 +87,7 @@ const Login: React.FC = () => {
                   variant="bordered"
                   size="lg"
                   classNames={{
-                    base: "w-full",
+                    base: "w-full border-2 border-black-600",
                     input: "text-base",
                     label: "text-sm font-medium text-gray-700"
                   }}

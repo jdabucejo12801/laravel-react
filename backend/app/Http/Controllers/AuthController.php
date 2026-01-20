@@ -1,41 +1,47 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Services\AuthService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function login(Request $request) {
-    
-      $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required'],
-      ]);
-      
+    public function __construct(
+        private AuthService $authService
+    ) {}
 
-      if(!Auth::attempt($credentials)) {
-        return response()->json(['message' => 'Invalid credentials'], 401);
-      }
+    public function register(RegisterRequest $request)
+    {
+        $user = $this->authService->register($request->validated());
 
-      $token = $request->user()->createToken('web')->plainTextToken;
-
-      return response()->json([
-        'token' => $token,
-        'user' => $request->user(),
-        'message' => 'Login successful',
-      ], 200);
-
+        return response()->json([
+            'message' => 'Registered successfully',
+            'user' => $user,
+        ], 201);
     }
 
-    public function logout(Request $request) {
+    public function login(LoginRequest $request)
+    {
+        $data = $this->authService->login($request->validated());
 
-      $request->user()->tokens()->delete();
-      return response()->json([
-        'message' => 'Logout successful',
-      ], 200);
+        return response()->json($data);
     }
 
+    public function logout(Request $request)
+    {
+        $this->authService->logout($request->user());
 
+        return response()->json([
+            'message' => 'Logged out successfully',
+        ]);
+    }
+
+    public function user(Request $request)
+    {
+        return response()->json($request->user());
+    }
 }

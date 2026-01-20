@@ -1,79 +1,38 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authAPI } from '../services/api';
-
-interface User {
-  id: number;
-  name: string;
-  email: string;
-}
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { AuthService, type User } from '../services/authService';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string, password_confirmation: string) => Promise<void>;
   logout: () => Promise<void>;
-  checkAuth: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  const checkAuth = async () => {
-    try {
-      const response = await authAPI.getUser();
-      setUser(response.data);
-    } catch (error) {
-      setUser(null);
-    } finally {
-      setLoading(false);
-      setIsInitialized(true);
-    }
-  };
 
   useEffect(() => {
-    if (!isInitialized) {
-      checkAuth();
-    }
-  }, [isInitialized]);
+    AuthService.me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+  }, []);
 
   const login = async (email: string, password: string) => {
-      await authAPI.getCsrfCookie();
-    
-  
-    const response = await authAPI.login({ email, password });
-    setUser(response.data.user);
-  };
-
-  const register = async (name: string, email: string, password: string, password_confirmation: string) => {
-
-    await authAPI.getCsrfCookie();
-    
-   
-    const response = await authAPI.register({ name, email, password, password_confirmation });
-    setUser(response.data.user);
+    const loggedInUser = await AuthService.login({ email, password });
+    setUser(loggedInUser);
   };
 
   const logout = async () => {
-    try {
-      await authAPI.logout();
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      // Always clear user state even if API call fails
-      setUser(null);
-      // Clear any cached data
-      localStorage.removeItem('user');
-      sessionStorage.clear();
-    }
+    await AuthService.logout();
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, checkAuth }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
@@ -81,9 +40,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used inside AuthProvider');
   return context;
 };
-
