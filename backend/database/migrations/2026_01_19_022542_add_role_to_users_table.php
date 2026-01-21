@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'staff'])->default('staff')->after('email');
+            // Use string instead of enum for SQL Server compatibility
+            $table->string('role', 20)->default('staff')->after('email');
             $table->boolean('is_active')->default(true)->after('role');
         });
     }

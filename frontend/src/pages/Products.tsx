@@ -28,13 +28,14 @@ import { Package, Search, Plus, MoreVertical, Edit, Trash2, AlertTriangle } from
 import { useProducts } from '../hooks';
 import type { Product } from '../types';
 import ProductForm from '../components/products/ProductForm';
+import DashboardLayout from '../components/DashboardLayout';
 
 export default function Products() {
   const { products, loading, error, fetchProducts, deleteProduct } = useProducts();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
-  
+
   const { isOpen: isFormOpen, onOpen: onFormOpen, onClose: onFormClose } = useDisclosure();
   const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onClose: onDeleteClose } = useDisclosure();
 
@@ -82,7 +83,8 @@ export default function Products() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <DashboardLayout>
+      <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Products</h1>
@@ -218,7 +220,8 @@ export default function Products() {
           </ModalFooter>
         </ModalContent>
       </Modal>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }
 

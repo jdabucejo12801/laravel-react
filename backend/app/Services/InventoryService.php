@@ -13,7 +13,7 @@ class InventoryService
     /**
      * Add stock to a product
      */
-    public function addStock(int $productId, int $quantity, string $notes = null): InventoryLog
+    public function addStock(int $productId, int $quantity, ?string $notes = null): InventoryLog
     {
         DB::beginTransaction();
         try {
@@ -48,7 +48,7 @@ class InventoryService
     /**
      * Remove stock from a product
      */
-    public function removeStock(int $productId, int $quantity, string $notes = null): InventoryLog
+    public function removeStock(int $productId, int $quantity, ?string $notes = null): InventoryLog
     {
         DB::beginTransaction();
         try {
@@ -87,7 +87,7 @@ class InventoryService
     /**
      * Adjust stock (can be positive or negative)
      */
-    public function adjustStock(int $productId, int $newStock, string $notes = null): InventoryLog
+    public function adjustStock(int $productId, int $newStock, ?string $notes = null): InventoryLog
     {
         DB::beginTransaction();
         try {

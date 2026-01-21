@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Button, Input, Card, CardBody, CardHeader, CardFooter, Chip } from '@heroui/react';
-import { UserPlus } from 'lucide-react';
+import { Button, Input, Card, CardBody, CardHeader, CardFooter } from '@heroui/react';
+import { Store, User, Mail, Lock, AlertCircle } from 'lucide-react';
 
 const Register: React.FC = () => {
   const [name, setName] = useState('');
@@ -20,6 +20,11 @@ const Register: React.FC = () => {
 
     if (password !== passwordConfirmation) {
       setError('Passwords do not match');
+      return;
+    }
+
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
       return;
     }
 
@@ -44,106 +49,116 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
+    <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <div className="w-full max-w-md px-4">
-        <Card className="w-full shadow-2xl border-none">
-          <CardHeader className="flex flex-col gap-2 px-8 pt-8 pb-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-                <UserPlus className="w-6 h-6 text-white" strokeWidth={2.5} />
+        <Card className="w-full shadow-xl border border-slate-200/60 bg-white/80 backdrop-blur-sm">
+          <CardHeader className="flex flex-col gap-3 px-8 pt-8 pb-6">
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <div className="w-14 h-14 bg-linear-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <Store className="w-7 h-7 text-white" strokeWidth={2.5} />
               </div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            </div>
+            <div className="text-center">
+              <h1 className="text-3xl font-bold text-slate-800 mb-1">
                 Create Account
               </h1>
+              <p className="text-sm text-slate-500">
+                Get started with your inventory system
+              </p>
             </div>
-            <p className="text-sm text-gray-500">
-              Join us today and get started
-            </p>
           </CardHeader>
 
           <CardBody className="px-8 py-6">
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               {error && (
-                <Chip
-                  color="danger"
-                  variant="flat"
-                  className="w-full h-auto py-2 px-3"
-                >
-                  <span className="text-sm">{error}</span>
-                </Chip>
+                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+                  <span className="text-sm text-red-700">{error}</span>
+                </div>
               )}
 
-              <Input
-                type="text"
-                label="Full Name"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                isDisabled={loading}
-                variant="bordered"
-                size="lg"
-                classNames={{
-                  input: "text-base",
-                  label: "text-sm font-medium"
-                }}
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Full Name</label>
+                <Input
+                  type="text"
+                  placeholder="John Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  isDisabled={loading}
+                  variant="bordered"
+                  size="lg"
+                  startContent={<User className="w-4 h-4 text-slate-400" />}
+                  classNames={{
+                    input: "text-base",
+                    inputWrapper: "border-slate-300 hover:border-blue-400 focus-within:!border-blue-600"
+                  }}
+                />
+              </div>
 
-              <Input
-                type="email"
-                label="Email Address"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                isDisabled={loading}
-                variant="bordered"
-                size="lg"
-                classNames={{
-                  input: "text-base",
-                  label: "text-sm font-medium"
-                }}
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Email Address</label>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  isDisabled={loading}
+                  variant="bordered"
+                  size="lg"
+                  startContent={<Mail className="w-4 h-4 text-slate-400" />}
+                  classNames={{
+                    input: "text-base",
+                    inputWrapper: "border-slate-300 hover:border-blue-400 focus-within:!border-blue-600"
+                  }}
+                />
+              </div>
 
-              <Input
-                type="password"
-                label="Password"
-                placeholder="Minimum 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-                isDisabled={loading}
-                variant="bordered"
-                size="lg"
-                classNames={{
-                  input: "text-base",
-                  label: "text-sm font-medium"
-                }}
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Password</label>
+                <Input
+                  type="password"
+                  placeholder="Minimum 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  isDisabled={loading}
+                  variant="bordered"
+                  size="lg"
+                  startContent={<Lock className="w-4 h-4 text-slate-400" />}
+                  classNames={{
+                    input: "text-base",
+                    inputWrapper: "border-slate-300 hover:border-blue-400 focus-within:!border-blue-600"
+                  }}
+                />
+              </div>
 
-              <Input
-                type="password"
-                label="Confirm Password"
-                placeholder="Re-enter your password"
-                value={passwordConfirmation}
-                onChange={(e) => setPasswordConfirmation(e.target.value)}
-                required
-                isDisabled={loading}
-                variant="bordered"
-                size="lg"
-                classNames={{
-                  input: "text-base",
-                  label: "text-sm font-medium"
-                }}
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Confirm Password</label>
+                <Input
+                  type="password"
+                  placeholder="Re-enter your password"
+                  value={passwordConfirmation}
+                  onChange={(e) => setPasswordConfirmation(e.target.value)}
+                  required
+                  isDisabled={loading}
+                  variant="bordered"
+                  size="lg"
+                  startContent={<Lock className="w-4 h-4 text-slate-400" />}
+                  classNames={{
+                    input: "text-base",
+                    inputWrapper: "border-slate-300 hover:border-blue-400 focus-within:!border-blue-600"
+                  }}
+                />
+              </div>
 
               <Button
                 type="submit"
-                color="primary"
                 size="lg"
                 isLoading={loading}
-                className="w-full font-semibold bg-gradient-to-r from-purple-600 to-blue-600 text-white mt-2"
+                className="w-full font-semibold bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all mt-2"
               >
                 {loading ? 'Creating account...' : 'Create Account'}
               </Button>
@@ -151,17 +166,22 @@ const Register: React.FC = () => {
           </CardBody>
 
           <CardFooter className="px-8 pb-8 pt-2">
-            <p className="text-sm text-center text-gray-600 w-full">
+            <p className="text-sm text-center text-slate-600 w-full">
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="text-purple-600 hover:text-blue-600 font-semibold transition-colors"
+                className="text-blue-600 hover:text-blue-700 font-semibold transition-colors"
               >
-                Sign in here
+                Sign in
               </Link>
             </p>
           </CardFooter>
         </Card>
+
+        {/* <p className="text-center text-xs text-slate-500 mt-6">
+          ©  Inventory & Sales System. All rights 
+          .
+        </p> */}
       </div>
     </div>
   );

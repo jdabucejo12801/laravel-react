@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Button, Input, Card, CardBody, CardHeader, CardFooter, Chip } from '@heroui/react';
-import { Lock } from 'lucide-react';
+import { Button, Input, Card, CardBody, CardHeader, CardFooter } from '@heroui/react';
+import { Store, Mail, Lock, AlertCircle } from 'lucide-react';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -21,64 +21,72 @@ const Login: React.FC = () => {
       await login(email, password);
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      setError(err.response?.data?.message || 'Invalid email or password. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    // <div className="flex items-center justify-center min-h-screen p-4 bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      <div className="w-full max-w-md">
-        <Card className="w-full shadow-2xl border-none">
-          <CardHeader className="flex flex-col gap-2 px-6 pt-6 pb-4 md:px-8 md:pt-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                <Lock className="w-6 h-6 text-white" strokeWidth={2.5} />
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <div className="w-full max-w-md px-4">
+        <Card className="w-full shadow-xl border border-slate-200/60 bg-white/80 backdrop-blur-sm">
+          <CardHeader className="flex flex-col gap-3 px-8 pt-8 pb-6">
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <div className="w-14 h-14 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <Store className="w-7 h-7 text-white" strokeWidth={2.5} />
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold bg-linear-to-br from-blue-600 to-purple-600 bg-clip-text text-transparent">
-               Test
-              </h1>
             </div>
-            <p className="text-sm text-gray-500">
-          oo na nga ni
-            </p>
+            <div className="text-center">
+              <h1 className="text-3xl font-bold text-slate-800 mb-1">
+                Welcome Back
+              </h1>
+              <p className="text-sm text-slate-500">
+                Sign in to your inventory system
+              </p>
+            </div>
           </CardHeader>
 
-          <CardBody className="px-6 py-4 md:px-8 md:py-6">
+          <CardBody className="px-8 py-6">
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               {error && (
-                <Chip
-                  color="danger"
-                  variant="flat"
-                  className="w-full h-auto py-2 px-3 justify-center"
-                >
-                  <span className="text-sm">{error}</span>
-                </Chip>
+                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                  <span className="text-sm text-red-700">{error}</span>
+                </div>
               )}
 
-              <Input
-             
-                type="email"
-                // label="Email Address"
-                placeholder="testnanaman@gmail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                isDisabled={loading}
-                variant="bordered"
-                size="lg"
-                classNames={{
-                  base: "w-full border-2 border-black-600",
-                  input: "text-base",
-                  label: "text-sm font-medium text-gray-700"
-                }}
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Email Address</label>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  isDisabled={loading}
+                  variant="bordered"
+                  size="lg"
+                  startContent={<Mail className="w-4 h-4 text-slate-400" />}
+                  classNames={{
+                    input: "text-base",
+                    inputWrapper: "border-slate-300 hover:border-blue-400 focus-within:!border-blue-600"
+                  }}
+                />
+              </div>
 
-              <div className="space-y-1">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-slate-700">Password</label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm text-blue-600 hover:text-blue-700 transition-colors"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <Input
                   type="password"
-                  // label="Password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -86,51 +94,43 @@ const Login: React.FC = () => {
                   isDisabled={loading}
                   variant="bordered"
                   size="lg"
+                  startContent={<Lock className="w-4 h-4 text-slate-400" />}
                   classNames={{
-                    base: "w-full border-2 border-black-600",
                     input: "text-base",
-                    label: "text-sm font-medium text-gray-700"
+                    inputWrapper: "border-slate-300 hover:border-blue-400 focus-within:!border-blue-600"
                   }}
                 />
-                <div className="text-right">
-                  <Link
-                    to="/forgot-password"
-                    className="text-sm text-blue-600 hover:text-purple-600 transition-colors"
-                  >
-                    Forgot nanamn??
-                  </Link>
-                </div>
               </div>
 
               <Button
                 type="submit"
-                color="primary"
                 size="lg"
                 isLoading={loading}
-                className="w-full font-semibold bg-linear-to-br from-blue-600 to-purple-600 text-white hover:shadow-lg transition-shadow"
-                style={{
-                  backgroundImage: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)'
-                }}
+                className="w-full font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all mt-2"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
           </CardBody>
 
-          <CardFooter className="px-6 pb-6 pt-2 md:px-8 md:pb-8">
-            <p className="text-sm text-center text-gray-600 w-full">
-              Test Don't have an account?{' '}
+          <CardFooter className="px-8 pb-8 pt-2">
+            <p className="text-sm text-center text-slate-600 w-full">
+              Don't have an account?{' '}
               <Link
                 to="/register"
-                className="text-blue-600 hover:text-purple-600 font-semibold transition-colors"
+                className="text-blue-600 hover:text-blue-700 font-semibold transition-colors"
               >
-                Create one now
+                Create account
               </Link>
             </p>
           </CardFooter>
         </Card>
+
+        {/* <p className="text-center text-xs text-slate-500 mt-6">
+          © 2024 Inventory & Sales System. All rights reserved.
+        </p> */}
       </div>
-    // </div>
+    </div>
   );
 };
 

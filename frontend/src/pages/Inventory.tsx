@@ -22,6 +22,7 @@ import { Archive, Plus, TrendingUp, TrendingDown, RefreshCw } from 'lucide-react
 import { useInventory, useProducts } from '../hooks';
 import StockAdjustmentForm from '../components/inventory/StockAdjustmentForm';
 import type { InventoryFilters } from '../types';
+import DashboardLayout from '../components/DashboardLayout';
 
 export default function Inventory() {
   const { logs, loading, error, fetchLogs } = useInventory();
@@ -78,12 +79,13 @@ export default function Inventory() {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Inventory Management</h1>
-          <p className="text-default-500 mt-1">Track and manage stock movements</p>
-        </div>
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Inventory Management</h1>
+            <p className="text-default-500 mt-1">Track and manage stock movements</p>
+          </div>
         <Button
           color="primary"
           startContent={<Plus size={20} />}
@@ -188,7 +190,8 @@ export default function Inventory() {
           />
         </ModalContent>
       </Modal>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }
 

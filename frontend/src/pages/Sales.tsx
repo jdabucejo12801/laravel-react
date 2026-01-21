@@ -10,6 +10,7 @@ import {
 import { ShoppingCart, Search, Trash2 } from 'lucide-react';
 import { useProducts, useCart, useSales } from '../hooks';
 import type { Product, CreateSaleData } from '../types';
+import DashboardLayout from '../components/DashboardLayout';
 
 export default function Sales() {
   const { products, fetchProducts } = useProducts();
@@ -57,7 +58,7 @@ export default function Sales() {
   const change = parseFloat(amountPaid) - total;
 
   return (
-    <div className="p-6">
+    <DashboardLayout>
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Point of Sale</h1>
         <p className="text-default-500 mt-1">Process sales transactions</p>
@@ -224,7 +225,7 @@ export default function Sales() {
           </Card>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
 
